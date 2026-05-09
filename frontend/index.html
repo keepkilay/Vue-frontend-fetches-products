@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестовое задание Fullstack Bitrix</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+    <main class="page">
+        <section class="intro">
+            <p class="eyebrow">Дом Шоколада</p>
+            <h1>Каталог товаров</h1>
+            <p>Vue-интерфейс получает товары из PHP endpoint, который работает через мок-классы Bitrix API.</p>
+        </section>
+
+        <div class="layout">
+            <section class="card products-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Список товаров</h2>
+                        <p>Строки с остатком 3 и менее подсвечены.</p>
+                    </div>
+                    <button type="button" class="secondary-button" @click="loadProducts" :disabled="isLoading">
+                        Обновить
+                    </button>
+                </div>
+
+                <div v-if="isLoading" class="state">Загрузка товаров...</div>
+                <div v-else-if="loadError" class="state state-error">{{ loadError }}</div>
+
+                <div v-else class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Артикул</th>
+                            <th>Название</th>
+                            <th>Цена</th>
+                            <th>Остаток</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="product in products" :key="product.id" :class="{ 'low-stock': product.quantity <= 3 }">
+                            <td>{{ product.article }}</td>
+                            <td>{{ product.name }}</td>
+                            <td>{{ formatPrice(product.price) }}</td>
+                            <td>{{ product.quantity }}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="card order-card">
+                <h2>Форма заказа</h2>
+                <p class="muted">Выберите товар и количество. Проверка выполняется на фронтенде до отправки.</p>
+
+                <form @submit.prevent="submitOrder" novalidate>
+                    <label for="product">Товар</label>
+                    <select id="product" v-model.number="form.productId">
+                        <option :value="0">Выберите товар</option>
+                        <option v-for="product in products" :key="product.id" :value="product.id">
+                            {{ product.name }} — остаток {{ product.quantity }}
+                        </option>
+                    </select>
+                    <div v-if="errors.productId" class="field-error">{{ errors.productId }}</div>
+
+                    <label for="quantity">Количество</label>
+                    <input id="quantity" type="number" min="1" step="1" v-model.number="form.quantity">
+                    <div v-if="errors.quantity" class="field-error">{{ errors.quantity }}</div>
+
+                    <button type="submit" :disabled="isSubmitting || isLoading">
+                        {{ isSubmitting ? 'Оформление...' : 'Оформить заказ' }}
+                    </button>
+                </form>
+
+                <div v-if="orderSuccess" class="success-message">{{ orderSuccess }}</div>
+                <div v-if="orderError" class="state-error order-error">{{ orderError }}</div>
+            </aside>
+        </div>
+    </main>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
